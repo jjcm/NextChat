@@ -52,18 +52,17 @@ export function compressImage(file: Blob, maxSize: number): Promise<string> {
     reader.onerror = reject;
 
     if (file.type.includes("heic")) {
-      try {
-        const heic2any = require("heic2any");
-        heic2any({ blob: file, toType: "image/jpeg" })
-          .then((blob: Blob) => {
-            reader.readAsDataURL(blob);
-          })
-          .catch((e: any) => {
-            reject(e);
-          });
-      } catch (e) {
-        reject(e);
-      }
+      // Load lazily: heic2any is >1MB and only needed for HEIC uploads.
+      import("heic2any")
+        .then(({ default: heic2any }) =>
+          heic2any({ blob: file, toType: "image/jpeg" }),
+        )
+        .then((blob) => {
+          reader.readAsDataURL(blob as Blob);
+        })
+        .catch((e: any) => {
+          reject(e);
+        });
     }
 
     reader.readAsDataURL(file);
