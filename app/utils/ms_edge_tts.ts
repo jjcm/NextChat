@@ -1,7 +1,14 @@
 // import axios from "axios";
 import { Buffer } from "buffer";
-import { randomBytes } from "crypto";
 import { Readable } from "stream";
+
+// Web Crypto replacement for node's randomBytes(16).toString("hex"); avoids
+// bundling the crypto-browserify polyfill (~320KB) into the client build.
+function randomHex(bytes: number): string {
+  return Array.from(crypto.getRandomValues(new Uint8Array(bytes)), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
+}
 
 // Modified according to https://github.com/Migushthe2nd/MsEdgeTTS
 
@@ -371,7 +378,7 @@ export class MsEdgeTTS {
   } {
     this._metadataCheck();
 
-    const requestId = randomBytes(16).toString("hex");
+    const requestId = randomHex(16);
     const request =
       `X-RequestId:${requestId}\r\nContent-Type:application/ssml+xml\r\nPath:ssml\r\n\r\n
                 ` + requestSSML.trim();
