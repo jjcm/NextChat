@@ -122,7 +122,6 @@ import { MsEdgeTTS, OUTPUT_FORMAT } from "../utils/ms_edge_tts";
 
 import { isEmpty } from "lodash-es";
 import { getModelProvider } from "../utils/model";
-import { RealtimeChat } from "@/app/components/realtime-chat";
 import clsx from "clsx";
 import { getAvailableClientsCount, isMcpEnabled } from "../mcp/actions";
 
@@ -133,6 +132,15 @@ const ttsPlayer = createTTSPlayer();
 const Markdown = dynamic(async () => (await import("./markdown")).Markdown, {
   loading: () => <LoadingIcon />,
 });
+
+// Loaded lazily: the realtime voice SDK is heavy and only needed once the
+// user opens the voice side panel.
+const RealtimeChat = dynamic(
+  async () => (await import("@/app/components/realtime-chat")).RealtimeChat,
+  {
+    loading: () => <LoadingIcon />,
+  },
+);
 
 const MCPAction = () => {
   const navigate = useNavigate();
