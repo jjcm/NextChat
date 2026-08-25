@@ -7,7 +7,6 @@ import RemarkGfm from "remark-gfm";
 import RehypeHighlight from "rehype-highlight";
 import { useRef, useState, RefObject, useEffect, useMemo } from "react";
 import { copyToClipboard, useWindowSize } from "../utils";
-import mermaid from "mermaid";
 import Locale from "../locales";
 import LoadingIcon from "../icons/three-dots.svg";
 import ReloadButtonIcon from "../icons/reload.svg";
@@ -31,11 +30,15 @@ export function Mermaid(props: { code: string }) {
 
   useEffect(() => {
     if (props.code && ref.current) {
-      mermaid
-        .run({
-          nodes: [ref.current],
-          suppressErrors: true,
-        })
+      // Load lazily: the diagram library is only needed when a message
+      // actually contains a mermaid code block.
+      import("mermaid")
+        .then(({ default: mermaid }) =>
+          mermaid.run({
+            nodes: [ref.current!],
+            suppressErrors: true,
+          }),
+        )
         .catch((e) => {
           setHasError(true);
           console.error("[Mermaid] ", e.message);
