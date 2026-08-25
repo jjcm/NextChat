@@ -52,14 +52,6 @@ const Chat = dynamic(async () => (await import("./chat")).Chat, {
   loading: () => <Loading noLogo />,
 });
 
-if (typeof window !== "undefined") {
-  // Warm the chunks needed for the first meaningful paint (the chat screen)
-  // as soon as the main bundle evaluates, so their download overlaps
-  // hydration instead of starting after it.
-  import("./chat");
-  import("./markdown");
-}
-
 const NewChat = dynamic(async () => (await import("./new-chat")).NewChat, {
   loading: () => <Loading noLogo />,
 });
